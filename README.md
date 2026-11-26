@@ -32,7 +32,7 @@ git clone https://github.com/Saketh-Parimi/Purdue-Menu-Filter
 cd Purdue-Menu-Filter
 python (or python3 on mac) -m venv venv
 source venv/bin/activate
-pip install -r requirements.txt
+pip install requests
 ```
 
 ## Usage
