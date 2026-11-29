@@ -14,6 +14,17 @@ def get_menu(court, day):
     response.raise_for_status()
     return response.json()
 
+def has_allergen(item, avoid):
+    for allergen in item.get("Allergens", []):
+        if not allergen.get("Value"):
+            continue
+        name = allergen.get("Name", "").lower()
+        if name in ("vegetarian", "vegan"):
+            continue
+        if any(word in name for word in avoid):
+            return True
+    return False
+
 
 def is_vegan(item):
     for allergen in item.get("Allergens", []):
@@ -22,7 +33,7 @@ def is_vegan(item):
     return False
 
 
-def find_food(menu, keyword, is_vegetarian, vegan):
+def find_food(menu, keyword, is_vegetarian, vegan, avoid):
     items = []
     # Loop through every meal (breakfast, lunch, and dinner)
     for meal in menu.get("Meals", []):
@@ -34,6 +45,8 @@ def find_food(menu, keyword, is_vegetarian, vegan):
                 if is_vegetarian and not item.get("IsVegetarian"):
                     continue
                 if vegan and not is_vegan(item):
+                    continue
+                if avoid and has_allergen(item, avoid):
                     continue
                 items.append((meal.get("Name", "?"), name))
     return list(dict.fromkeys(items))
@@ -53,9 +66,11 @@ def ask_for_day():
 def main():
     day = ask_for_day()
     keywords = input("Foods you want (blank = everything): ").strip()
-    vegetarian = input("Vegetarian only? (y/n)").strip().lower()
-    vegan = input("Vegan only? (y/n)").strip().lower()
-
+    vegetarian = input("Vegetarian only? (y/n): ").strip().lower()
+    vegan = input("Vegan only? (y/n): ").strip().lower()
+    foods_to_avoid = input("Allergens to avoid. Separate foods with commas (blank = none): ")
+    avoid = [a.strip().lower() for a in foods_to_avoid.split(",") if a.strip()]
+    
     for court in courts:
         print(f"\n==={court}===")
         try:
@@ -66,7 +81,7 @@ def main():
         except requests.RequestException as e:
             print(f"Can't access the api {e}")
             continue
-        food_items = find_food(data, keywords, vegetarian == "y", vegan == "y")
+        food_items = find_food(data, keywords, vegetarian == "y", vegan == "y", avoid)
         if not food_items:
             print("No matches")
         for meal, name in food_items:
