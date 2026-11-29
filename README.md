@@ -45,10 +45,10 @@ python main.py
 
 MVP Features
 
-- [ ] Connects to the API and parses the menu
-- [ ] Search for a specific food
-- [ ] Have a vegetarian filter
-- [ ] Print output for every dining hall
+- [x] Connects to the API and parses the menu
+- [x] Search for a specific food
+- [x] Have a vegetarian filter
+- [x] Print output for every dining hall
 
 Future Features
 

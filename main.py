@@ -3,6 +3,8 @@ from datetime import date
 
 url = "https://api.hfs.purdue.edu/menus/v2/locations"
 
+courts = ["Earhart", "Wiley", "Windsor", "Hillenbrand", "Ford"]
+
 
 # returns the json response from the api
 def get_menu(court):
@@ -31,13 +33,14 @@ def find_food(menu, keyword, is_vegetarian):
 def main():
     keywords = input("Foods you want (blank = everything): ").strip()
     vegetarian = input("Vegetarian only? (y/n)").strip()
-
-    data = get_menu("Wiley")
-    food_items = find_food(data, keywords, vegetarian == "y")
-    if not food_items:
-        print("No matches")
-    for meal, name in food_items:
-        print(f"[{meal}] {name}")
+    for court in courts:
+        print(f"\n==={court}===")
+        data = get_menu(court)
+        food_items = find_food(data, keywords, vegetarian == "y")
+        if not food_items:
+            print("No matches")
+        for meal, name in food_items:
+            print(f"    [{meal}] {name}")
 
 
 if __name__ == "__main__":
