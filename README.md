@@ -52,9 +52,9 @@ MVP Features
 
 Future Features
 
-- [ ] Add vegan and other dietary restrictions
+- [x] Add vegan and other dietary restrictions
 - [ ] Add option to add allergens
-- [ ] Allow users to select dates
+- [x] Allow users to select dates
 - [ ] Allow users to choose breakfast, lunch, and dinner
 - [ ] Save food items
 - [ ] Build a mobile app or website
