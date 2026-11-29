@@ -23,7 +23,7 @@ def has_allergen(item, avoid):
         # No need for vegetarian and vegan since it's separate now
         if name in ("vegetarian", "vegan"):
             continue
-        # One time i wrote egg and showed nothing, so this will make sure the user can type "egg" and find those allergens
+        # One time i wrote egg and showed things that had eggs, so this will make sure the user can type "egg" and find those allergens
         if any(word in name for word in avoid):
             return True
     return False
@@ -88,11 +88,11 @@ def main():
         # A missing file just means it doesn't exist yet so we should make a new one and not cause an error
         favorites = []
     
-    fav_names = {name.lower for name in favorites}
-    found = []
-
+    fav_names = {name.lower() for name in favorites}
+    
     for court in courts:
         print(f"\n==={court}===")
+        found = []
         try:
             data = get_menu(court, day)
         except requests.HTTPError as e:
@@ -115,7 +115,7 @@ def main():
             print(f"    [{meal}] {star}{name}") #Ex: [lunch] *pizza
             found.append(name)
 
-        # Asked at the end and not before so the user can see all the items for today before putting their favorites
+        # Asked at the end of every hall and not before so the user can see some items and not be overwhelmed
         if found:
             fav_foods = input("Have any favorites? (foods separated by commas): ")
             fav_foods_list = [n.strip().lower() for n in fav_foods.split(",") if n.strip()]
@@ -129,6 +129,9 @@ def main():
                 with open("favorites.json", "w") as f:
                     json.dump(favorites, f, indent=2)
                 print(f"Saved: {', '.join(saved_foods)}")
+            elif fav_foods_list:
+                print("Nothing saved. Type names exactly as printed above.")
+    
 
 
 
