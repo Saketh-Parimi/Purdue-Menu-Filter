@@ -13,21 +13,31 @@ def get_menu(court):
     return response.json()
 
 
-def find_food(menu):
+def find_food(menu, keyword, is_vegetarian):
     items = []
     # Loop through every meal (breakfast, lunch, and dinner)
     for meal in menu.get("Meals", []):
         for station in meal.get("Stations", []):
             for item in station.get("Items", []):
-                # adds every food item to an items list with (meal, item name)
-                items.append((meal.get("Name"), item.get("Name")))
-    return items
+                name = item.get("Name", "")
+                if keyword and keyword.lower() not in name.lower():
+                    continue
+                if is_vegetarian and not item.get("IsVegetarian"):
+                    continue
+                items.append((meal.get("Name", "?"), name))
+    return list(dict.fromkeys(items))
 
 
 def main():
+    keywords = input("Foods you want (blank = everything): ").strip()
+    vegetarian = input("Vegetarian only? (y/n)").strip()
+
     data = get_menu("Wiley")
-    for meal, meal_name in find_food(data):
-        print(f"[{meal}] {meal_name}")
+    food_items = find_food(data, keywords, vegetarian == "y")
+    if not food_items:
+        print("No matches")
+    for meal, name in food_items:
+        print(f"[{meal}] {name}")
 
 
 if __name__ == "__main__":
